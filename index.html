@@ -685,6 +685,21 @@ window.addEventListener('scroll',()=>{
     const rendered=marked.parse(md,{breaks:true,gfm:true});
     return DOMPurify.sanitize(rendered,{USE_PROFILES:{html:true}});
   }
+  function makeProjectExcerpt(markdown){
+    // The modal is intentionally a short introduction. The dedicated page retains the complete Markdown case study.
+    const lines=markdown.split(/\r?\n/);
+    let kept=[], secondSectionSeen=false;
+    for(const line of lines){
+      if(/^##\s+/.test(line)){
+        if(secondSectionSeen) break;
+        secondSectionSeen=true;
+      }
+      kept.push(line);
+    }
+    let excerpt=kept.join('\n').trim();
+    if(excerpt.length>1250){excerpt=excerpt.slice(0,1250).replace(/\s+\S*$/,'')+'…';}
+    return excerpt+'\n\n*This is a short preview. Open the full case study for the complete project details and visuals.*';
+  }
   async function showProject(link){
     const path=link.dataset.project;
     const card=link.closest('.pc');
@@ -695,10 +710,11 @@ window.addEventListener('scroll',()=>{
       const response=await fetch(repoBase+path,{cache:'no-cache'});
       if(!response.ok) throw new Error('Project file could not be retrieved ('+response.status+').');
       const markdown=await response.text();
-      body.innerHTML=renderMarkdown(markdown)+
-        '<div class="project-modal-actions"><a class="project-full-link" href="'+link.dataset.fullProject+'">View full project ↗</a><a href="https://github.com/ingetalent/jeremie.diatta/blob/main/'+path+'" target="_blank" rel="noopener">View source on GitHub ↗</a></div>';
+      const preview=makeProjectExcerpt(markdown);
+      body.innerHTML=renderMarkdown(preview)+
+        '<div class="project-modal-actions"><a class="project-full-link" href="'+link.dataset.fullProject+'">Explore full case study ↗</a></div>';
     }catch(error){
-      body.innerHTML='<div class="project-error"><strong>Preview temporarily unavailable.</strong><p>'+escapeHtml(error.message)+'</p><p>You can still read the full project description on GitHub.</p><div class="project-modal-actions"><a class="project-full-link" href="'+link.dataset.fullProject+'">View full project ↗</a><a href="https://github.com/ingetalent/jeremie.diatta/blob/main/'+path+'" target="_blank" rel="noopener">Open project on GitHub ↗</a></div></div>';
+      body.innerHTML='<div class="project-error"><strong>Preview temporarily unavailable.</strong><p>'+escapeHtml(error.message)+'</p><div class="project-modal-actions"><a class="project-full-link" href="'+link.dataset.fullProject+'">Open full case study ↗</a></div></div>';
     }
   }
   projectLinks.forEach(link=>link.addEventListener('click',event=>{
