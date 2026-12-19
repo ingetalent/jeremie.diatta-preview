@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" type="image/png" sizes="32x32" href="img/ingetalent-favicon.png">
+<link rel="shortcut icon" href="img/ingetalent-favicon.ico">
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Jeremie DIATTA - Mechanical Engineer &amp; Automation</title>
@@ -654,7 +656,8 @@ window.addEventListener('scroll',()=>{
       if(match) link.dataset.project=match[0];
     }
   });
-  const repoBase='https://raw.githubusercontent.com/ingetalent/jeremie.diatta/main/';
+  // Load the Markdown files from this GitHub Pages deployment, so previews work in both the preview and live repositories.
+  const repoBase=new URL('.', document.baseURI);
   let lastFocus=null;
 
   function escapeHtml(value){
@@ -674,12 +677,12 @@ window.addEventListener('scroll',()=>{
     if(lastFocus && lastFocus.focus) lastFocus.focus();
     if(location.hash==='#project') history.replaceState(null,'',location.pathname+location.search);
   }
-  function renderMarkdown(md){
+  function renderMarkdown(md, markdownUrl){
     if(!window.marked || !window.DOMPurify) throw new Error('The project preview renderer could not be loaded.');
     // GitHub-relative media paths are resolved against the repository.
     md=md.replace(/!\[([^\]]*)\]\((?!https?:\/\/|data:)([^)]+)\)/g,(all,alt,url)=>{
       const clean=url.split('#')[0];
-      const resolved=new URL(clean, 'https://raw.githubusercontent.com/ingetalent/jeremie.diatta/main/projects/');
+      const resolved=new URL(clean, markdownUrl);
       return `![${alt}](${resolved.href})`;
     });
     const rendered=marked.parse(md,{breaks:true,gfm:true});
@@ -707,15 +710,19 @@ window.addEventListener('scroll',()=>{
     body.innerHTML='<div class="project-loading">Loading project details...</div>';
     openModal();
     try{
-      const response=await fetch(repoBase+path,{cache:'no-cache'});
+      const markdownUrl=new URL(path, repoBase);
+      const response=await fetch(markdownUrl,{cache:'no-cache'});
       if(!response.ok) throw new Error('Project file could not be retrieved ('+response.status+').');
-      const markdown=await response.text();
+      let markdown=await response.text();
       markdown=markdown.replace(/\]\(\.\.\/README\.md(?:#[^)]*)?\)/g,'](#projects)');
       const preview=makeProjectExcerpt(markdown);
-      body.innerHTML=renderMarkdown(preview)+
+      body.innerHTML=renderMarkdown(preview,markdownUrl)+
         '<div class="project-modal-actions"><a class="project-full-link" href="'+link.dataset.fullProject+'">Explore full case study ↗</a></div>';
     }catch(error){
-      body.innerHTML='<div class="project-error"><strong>Preview temporarily unavailable.</strong><p>'+escapeHtml(error.message)+'</p><div class="project-modal-actions"><a class="project-full-link" href="'+link.dataset.fullProject+'">Open full case study ↗</a></div></div>';
+      // Keep the original project-card summary visible even if Markdown or a CDN dependency cannot load.
+      const summary=card?.querySelector('.pdesc')?.textContent.trim() || 'Explore this engineering project and its technical details.';
+      body.innerHTML='<p>'+escapeHtml(summary)+'</p><p class="project-fallback-note">A concise project summary is shown here. Open the full case study for the complete description and visuals.</p>'+
+        '<div class="project-modal-actions"><a class="project-full-link" href="'+link.dataset.fullProject+'">Explore full case study ↗</a></div>';
     }
   }
   projectLinks.forEach(link=>link.addEventListener('click',event=>{
