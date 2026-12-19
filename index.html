@@ -19,8 +19,8 @@ html{scroll-behavior:smooth;}
 body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden;}
 body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(74,158,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(74,158,255,.02) 1px,transparent 1px);background-size:56px 56px;pointer-events:none;z-index:0;}
 nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:18px 52px;background:rgba(9,9,12,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
-.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.1em;color:var(--white);text-decoration:none;}
-.nav-logo em{color:var(--accent);font-style:normal;}
+.nav-logo{display:inline-flex;align-items:center;text-decoration:none;line-height:0;}
+.nav-logo img{display:block;width:64px;height:64px;object-fit:contain;border-radius:4px;}
 .nav-links{display:flex;gap:24px;list-style:none;align-items:center;}
 .nav-links a{text-decoration:none;color:var(--text2);font-size:11.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;transition:color .2s;}
 .nav-links a:hover{color:var(--accent);}
@@ -179,7 +179,7 @@ footer{position:relative;z-index:1;background:var(--bg2);border-top:1px solid va
 .rv{opacity:0;transform:translateY(26px);transition:opacity .65s ease,transform .65s ease;}
 .rv.in{opacity:1;transform:translateY(0);}
 @media(max-width:1080px){.orbit-wrap{display:none;}.skl{grid-template-columns:1fr;gap:36px;}.abl{grid-template-columns:1fr;}.ctl{grid-template-columns:1fr;gap:40px;}.pc.feat{grid-column:span 12;}.pc.sm{grid-column:span 6;}.pc.half{grid-column:span 12;}}
-@media(max-width:720px){nav{padding:14px 20px;}.nav-links{display:none;}.wrap{padding:56px 20px;}#hero{padding:96px 20px 56px;}.kpis{gap:22px;}.pc.sm{grid-column:span 12;}.abhl{grid-template-columns:1fr;}footer{padding:20px;}}
+@media(max-width:720px){nav{padding:8px 20px;}.nav-logo img{width:54px;height:54px;}.nav-links{display:none;}.wrap{padding:56px 20px;}#hero{padding:96px 20px 56px;}.kpis{gap:22px;}.pc.sm{grid-column:span 12;}.abhl{grid-template-columns:1fr;}footer{padding:20px;}}
 /* Project detail preview */
 .project-modal{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);}
 .project-modal.open{display:flex;}
@@ -216,7 +216,7 @@ footer{position:relative;z-index:1;background:var(--bg2);border-top:1px solid va
 <body>
 
 <nav>
-  <a href="#hero" class="nav-logo">INGE<em>TALENT</em></a>
+  <a href="#hero" class="nav-logo" aria-label="IngeTalent home"><img src="img/ingetalent-logo.webp" alt="IngeTalent logo"/></a>
   <ul class="nav-links">
     <li><a href="#services">Services</a></li>
     <li><a href="#projects">Projects</a></li>
@@ -710,6 +710,7 @@ window.addEventListener('scroll',()=>{
       const response=await fetch(repoBase+path,{cache:'no-cache'});
       if(!response.ok) throw new Error('Project file could not be retrieved ('+response.status+').');
       const markdown=await response.text();
+      markdown=markdown.replace(/\]\(\.\.\/README\.md(?:#[^)]*)?\)/g,'](#projects)');
       const preview=makeProjectExcerpt(markdown);
       body.innerHTML=renderMarkdown(preview)+
         '<div class="project-modal-actions"><a class="project-full-link" href="'+link.dataset.fullProject+'">Explore full case study ↗</a></div>';
